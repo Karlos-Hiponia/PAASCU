@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="CCS PAASCU document management system prototype.">
+  <meta name="theme-color" content="#163f70">
+  <title>CCS PAASCU Documents</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="mobile-menu" id="mobileMenu" aria-label="Toggle navigation">☰</button>
+    <a class="brand" href="#" data-page="dashboard"><span class="brand-mark">C</span><span><strong>CCS PAASCU</strong><small>Documents Management System</small></span></a>
+    <form class="header-search" id="headerSearchForm" role="search" aria-label="Search documents">
+      <span aria-hidden="true">⌕</span>
+      <input id="headerSearch" type="search" placeholder="Search documents, areas, or ask a question..." aria-label="Search documents, areas, or ask a question">
+    </form>
+    <div class="profile-wrap">
+      <button class="profile-button" id="profileToggle" aria-expanded="false"><span class="avatar" id="profileAvatar">MS</span><span><strong id="profileName">Maria Santos</strong><small id="profileRole">Professor</small></span><span aria-hidden="true">⌄</span></button>
+      <div class="profile-menu" id="profileMenu" hidden><p>Switch demo role</p><div id="roleSwitchList"></div></div>
+    </div>
+  </header>
+  <div class="app-layout">
+    <aside class="sidebar" id="sidebar">
+      <nav aria-label="Main navigation">
+        <button class="side-link active" data-page="dashboard"><span>⌂</span>Dashboard</button>
+        <p class="side-label">AREA 3 — RESOURCE MANAGEMENT</p>
+        <button class="side-link sub-link" data-area="3.1"><span>3.1</span>Human Resources</button>
+        <button class="side-link sub-link" data-area="3.3"><span>3.3</span>Learning, Physical, and IT Resources</button>
+        <p class="side-label">AREA 4 — TEACHING-LEARNING</p>
+        <button class="side-link sub-link" data-area="4.1"><span>4.1</span>Curricular Programs</button>
+        <button class="side-link sub-link" data-area="4.2"><span>4.2</span>Teaching and Learning Methods</button>
+        <button class="side-link sub-link" data-area="4.3"><span>4.3</span>Assessment Methods</button>
+        <p class="side-label">AREA 8 — RESULTS</p>
+        <button class="side-link sub-link" data-area="8.1"><span>8.1</span>Educational Results</button>
+        <button class="side-link sub-link" data-area="8.2"><span>8.2</span>Community Engagement and Service Results</button>
+        <button class="side-link sub-link" data-area="8.3"><span>8.3</span>Research Results</button>
+        <p class="side-label">OTHER</p>
+        <button class="side-link" data-page="documents"><span>⌕</span>Documents</button>
+        <button class="side-link admin-only" data-page="reports"><span>▥</span>Reports</button>
+        <button class="side-link admin-only" data-page="users"><span>♙</span>Users</button>
+      </nav>
+      <div class="sidebar-note"><strong>Document workspace</strong><span>Prototype · Demo data only</span></div>
+    </aside>
+    <div class="sidebar-scrim" id="sidebarScrim"></div>
+    <main id="mainContent" tabindex="-1"></main>
+  </div>
+  <footer class="footer"><span>CCS PAASCU Documents Management System · Prototype</span><span>No server-side storage or access control</span></footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <header class="modal-header"><div><p id="modalEyebrow">DOCUMENT</p><h2 id="modalTitle">Document</h2></div><button class="modal-close" id="modalClose" aria-label="Close">×</button></header>
+      <div class="modal-content" id="modalContent"></div>
+    </section>
+  </div>
+  <script src="js/script.js"></script>
+</body>
+</html>
