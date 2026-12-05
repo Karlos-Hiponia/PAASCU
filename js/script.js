@@ -1,435 +1,500 @@
-const areas = {
-  "3.1": { area: "Area 3 — Resource Management", name: "Human Resources" },
-  "3.3": { area: "Area 3 — Resource Management", name: "Learning, Physical, and IT Resources" },
-  "4.1": { area: "Area 4 — Teaching-Learning", name: "Curricular Programs" },
-  "4.2": { area: "Area 4 — Teaching-Learning", name: "Teaching and Learning Methods" },
-  "4.3": { area: "Area 4 — Teaching-Learning", name: "Assessment Methods" },
-  "8.1": { area: "Area 8 — Results", name: "Educational Results" },
-  "8.2": { area: "Area 8 — Results", name: "Community Engagement and Service Results" },
-  "8.3": { area: "Area 8 — Results", name: "Research Results" }
-};
+const areas = [
+  { id: "1", name: "Leadership and Governance", subareas: [
+    ["1.1", "Vision-Mission"], ["1.2", "Leadership and Management"], ["1.3", "Strategic Management"],
+    ["1.4", "Policy Formulation and Implementation"], ["1.5", "Risk Management"]
+  ] },
+  { id: "2", name: "Quality Assurance", subareas: [
+    ["2.1", "Internal Quality Assurance System"], ["2.2", "External Quality Assurance"]
+  ] },
+  { id: "3", name: "Resource Management", subareas: [
+    ["3.1", "Human Resources"], ["3.2", "Financial Resources"], ["3.3", "Learning, Physical, and IT Resources"]
+  ] },
+  { id: "4", name: "Teaching-Learning", subareas: [
+    ["4.1", "Curricular Programs"], ["4.2", "Teaching and Learning Methods"], ["4.3", "Assessment Methods"]
+  ] },
+  { id: "5", name: "Student Services", subareas: [
+    ["5.1", "Student Recruitment, Admission, and Placement"], ["5.2", "Student Services Programs and Support"]
+  ] },
+  { id: "6", name: "External Relations", subareas: [
+    ["6.1", "Networks, Linkages, and Partnerships"], ["6.2", "Community Engagement and Service"]
+  ] },
+  { id: "7", name: "Research", subareas: [
+    ["7.1", "Research Management and Collaboration"], ["7.2", "Intellectual Property Rights and Ethics in Research"]
+  ] },
+  { id: "8", name: "Results", subareas: [
+    ["8.1", "Educational Results"], ["8.2", "Community Engagement and Service Results"],
+    ["8.3", "Research Results"], ["8.4", "Financial and Competitiveness Results"]
+  ] }
+].map(area => ({ ...area, subareas: area.subareas.map(([id, name]) => ({ id, name })) }));
 
+const areaLookup = Object.fromEntries(areas.flatMap(area =>
+  area.subareas.map(subarea => [subarea.id, { area: area.name, ...subarea }])
+));
+const programs = [
+  { code: "BSIT", name: "BS Information Technology", focus: "Priority program" },
+  { code: "BSIS", name: "BS Information Systems", focus: "CCS program" },
+  { code: "BSCS", name: "BS Computer Science", focus: "CCS program" },
+  { code: "BSEMC", name: "BS Entertainment and Multimedia Computing", focus: "Priority program" }
+];
+const colleges = [
+  { name: "College of Computer Studies", status: "Initial implementation" },
+  { name: "College of Agriculture", status: "Future expansion — not operational" },
+  { name: "College of Business and Management", status: "Future expansion — not operational" },
+  { name: "College of Nursing", status: "Future expansion — not operational" },
+  { name: "College of Education", status: "Future expansion — not operational" }
+];
 const roles = {
-  admin: { name: "CCS Administrator", label: "Administrator", initials: "CA", areas: Object.keys(areas) },
-  coordinator: { name: "Liza Tan", label: "Accreditation Coordinator", initials: "LT", areas: Object.keys(areas) },
-  area: { name: "Omar Valdez", label: "Area Coordinator", initials: "OV", areas: ["4.1", "4.2", "4.3"] },
-  professor: { name: "Maria Santos", label: "Professor", initials: "MS", areas: ["4.1", "4.2", "4.3"] },
-  viewer: { name: "Ana Cruz", label: "Viewer", initials: "AC", areas: Object.keys(areas) }
+  system_admin: {
+    name: "System Administrator", fullName: "System Administrator Demo", initials: "SA",
+    pages: ["dashboard", "programs", "areas", "documents", "ssr", "review", "reports", "administration", "settings"]
+  },
+  sqmo: {
+    name: "SQMO User", fullName: "SQMO Demo User", initials: "SQ",
+    pages: ["dashboard", "programs", "areas", "documents", "ssr", "review", "reports", "settings"]
+  },
+  committee: {
+    name: "Self-Survey Working Committee", fullName: "Committee Demo User", initials: "CD",
+    pages: ["dashboard", "programs", "areas", "documents", "ssr", "settings"]
+  }
 };
 
-const seedDocuments = [
-  ["Faculty Profile 2026", "3.1", "Faculty Record", "Complete", "2026-09-15", "Juan Dela Cruz", "Faculty profile, academic credentials, and current areas of expertise."],
-  ["Faculty Qualifications", "3.1", "Evidence", "Complete", "2026-09-14", "Maria Santos", "Verified degrees, licenses, and professional qualifications."],
-  ["Faculty Development Plan", "3.1", "Report", "For Review", "2026-09-13", "Maria Santos", "Annual faculty development activities and evaluation."],
-  ["Staff Development Records", "3.1", "Faculty Record", "Needs Update", "2026-06-18", "Ana Cruz", "Professional development records for academic support staff."],
-  ["Faculty Organization Chart", "3.1", "Policy", "Incomplete", "2026-08-11", "Juan Dela Cruz", "Current CCS reporting structure and academic responsibilities."],
-  ["Laboratory Inventory", "3.3", "Evidence", "Complete", "2026-09-12", "Carlo Reyes", "Inventory of laboratories, equipment, and instructional use."],
-  ["Computer Laboratory Equipment List", "3.3", "Evidence", "Needs Update", "2026-07-02", "Carlo Reyes", "Workstation and equipment register for computer laboratories."],
-  ["IT Infrastructure Report", "3.3", "Report", "Complete", "2026-09-10", "Nina Flores", "Network resources, service coverage, and infrastructure availability."],
-  ["Library Resources Report", "3.3", "Report", "For Review", "2026-09-06", "Nina Flores", "Print and digital holdings supporting computer studies programs."],
-  ["Classroom and Facilities Maintenance Log", "3.3", "Evidence", "Outdated", "2025-12-18", "Carlo Reyes", "Facilities availability, maintenance schedule, and service history."],
-  ["Curriculum Map", "4.1", "Curriculum Document", "Complete", "2026-09-16", "Liza Tan", "Course sequence and mapping of program outcomes."],
-  ["Program Educational Objectives", "4.1", "Curriculum Document", "Complete", "2026-08-30", "Liza Tan", "Published program objectives and graduate capabilities."],
-  ["Course Syllabus Collection", "4.1", "Curriculum Document", "For Review", "2026-09-11", "Maria Santos", "Course syllabi with outcomes, learning activities, and assessments."],
-  ["Teaching Methodology Report", "4.2", "Report", "Incomplete", "2026-08-20", "Maria Santos", "Faculty teaching approaches and classroom activities."],
-  ["Digital Learning Materials", "4.2", "Evidence", "Complete", "2026-09-08", "Maria Santos", "Technology-assisted learning resources for course sections."],
-  ["Assessment Plan and Tools", "4.3", "Assessment Document", "Needs Update", "2026-07-21", "Maria Santos", "Assessment strategies, rubrics, and course outcome alignment."],
-  ["Student Evaluation Report", "4.3", "Report", "For Review", "2026-09-03", "Ana Cruz", "Student performance evaluation and assessment feedback."],
-  ["Student Achievement Report", "8.1", "Report", "Complete", "2026-09-16", "Omar Valdez", "Student achievement and learning outcome results."],
-  ["Graduation Rate Report", "8.1", "Report", "Incomplete", "2026-08-12", "Omar Valdez", "Graduation, completion, retention, and progression results."],
-  ["Community Outreach Report", "8.2", "Community Engagement Document", "Complete", "2026-09-05", "Ana Cruz", "Community projects, participation, partners, and service results."],
-  ["Community Engagement Documentation", "8.2", "Evidence", "Missing", "", "Ana Cruz", "Supporting evidence for community partnerships and service-learning."],
-  ["Research Publication List 2025", "8.3", "Research Document", "Needs Update", "2026-06-13", "Carlo Reyes", "Faculty and student publications and conference proceedings for 2025."],
-  ["Faculty Research Report", "8.3", "Report", "For Review", "2026-09-02", "Carlo Reyes", "Faculty research projects, publications, and grant activity."],
-  ["Student Research Projects", "8.3", "Research Document", "Missing", "", "Liza Tan", "Student-led research projects and presentation evidence."]
-].map((row, index) => ({
-  id: `DMS-${1001 + index}`, title: row[0], areaKey: row[1], type: row[2], status: row[3],
-  updated: row[4], responsible: row[5], description: row[6], created: row[4] || "2026-01-15", file: ""
-}));
+const demoDocuments = [
+  { id: "DEMO-01", title: "DEMO — Faculty qualifications summary", description: "Illustrative metadata only; no institutional source document is included.", keywords: "faculty qualifications credentials human resources", program: "BSIT", area: "3.1", status: "Pending Review", updated: "2026-09-15", uploadedBy: "Demo account", file: "" },
+  { id: "DEMO-02", title: "DEMO — Curriculum map record", description: "Illustrative metadata only; does not describe an approved program curriculum.", keywords: "curriculum mapping program outcomes course", program: "BSEMC", area: "4.1", status: "Draft", updated: "2026-09-12", uploadedBy: "Demo account", file: "" },
+  { id: "DEMO-03", title: "DEMO — Teaching methods record", description: "Illustrative metadata only; no supporting evidence is stored.", keywords: "teaching learning methods instruction", program: "BSIT", area: "4.2", status: "Needs Revision", updated: "2026-09-10", uploadedBy: "Demo account", file: "" },
+  { id: "DEMO-04", title: "DEMO — Student services record", description: "Illustrative metadata only; not an institutional student-services report.", keywords: "student services support", program: "BSIS", area: "5.2", status: "Submitted", updated: "2026-09-08", uploadedBy: "Demo account", file: "" },
+  { id: "DEMO-05", title: "DEMO — Research activity record", description: "Illustrative metadata only; no research results or evidence are asserted.", keywords: "research activities collaboration", program: "BSCS", area: "7.1", status: "Resubmitted", updated: "2026-09-06", uploadedBy: "Demo account", file: "" },
+  { id: "DEMO-06", title: "DEMO — Learning resources record", description: "Illustrative metadata only; no institutional inventory is included.", keywords: "learning physical IT resources laboratory", program: "BSEMC", area: "3.3", status: "Needs Update", updated: "2026-08-20", uploadedBy: "Demo account", file: "" },
+  { id: "DEMO-07", title: "DEMO — Community engagement record", description: "Illustrative metadata only; no partner, activity, or outcome is verified.", keywords: "community engagement service partnership", program: "BSIT", area: "6.2", status: "Missing", updated: "", uploadedBy: "Demo account", file: "" },
+  { id: "DEMO-08", title: "DEMO — Assessment methods record", description: "Illustrative metadata only; not an approved assessment plan.", keywords: "assessment methods learning outcomes", program: "BSIS", area: "4.3", status: "Under Review", updated: "2026-09-02", uploadedBy: "Demo account", file: "" }
+];
 
-const storageKey = "ccsPaascuDmsDocuments";
-let documents = loadDocuments();
-let activeRole = safeGet("ccsPaascuDemoRole") in roles ? safeGet("ccsPaascuDemoRole") : "professor";
-let currentPage = "dashboard";
-let currentArea = "all";
-let currentQuery = "";
-let activeDocumentQuery = "";
+const currentRole = "sqmo";
+const currentUser = roles[currentRole];
+const state = {
+  page: "dashboard",
+  program: "BSIT",
+  query: "",
+  status: "all",
+  area: "all",
+  notificationsRead: true
+};
 let toastTimer;
 const main = document.getElementById("mainContent");
 const modal = document.getElementById("modalBackdrop");
 
-function safeGet(key) {
-  try { return localStorage.getItem(key); }
-  catch (error) { console.warn("Browser storage is unavailable:", error); return null; }
-}
-function loadDocuments() {
-  try {
-    const saved = localStorage.getItem(storageKey);
-    return saved ? JSON.parse(saved) : seedDocuments.map(doc => ({ ...doc }));
-  } catch (error) {
-    console.error("Could not load saved demo documents:", error);
-    return seedDocuments.map(doc => ({ ...doc }));
-  }
-}
-function saveDocuments() {
-  try { localStorage.setItem(storageKey, JSON.stringify(documents)); }
-  catch (error) { console.error("Could not save demo documents:", error); toast("Could not save changes in browser storage."); }
-}
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   }[char]));
 }
+
 function dateLabel(value) {
   if (!value) return "—";
   const date = new Date(`${value}T12:00:00`);
   return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 }
-function role() { return roles[activeRole]; }
-function isManager() { return activeRole === "admin" || activeRole === "coordinator"; }
-function canEdit(doc) {
-  if (isManager()) return true;
-  if (activeRole === "area") return role().areas.includes(doc.areaKey);
-  return activeRole === "professor" && role().areas.includes(doc.areaKey) && doc.responsible === role().name;
+
+function programName(code) {
+  return programs.find(program => program.code === code)?.name || code;
 }
-function visibleDocuments() {
-  return documents.filter(doc => role().areas.includes(doc.areaKey) && !doc.archived);
+
+function statusTag(status) {
+  const slug = status.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return `<span class="status status-${slug}">${escapeHtml(status)}</span>`;
 }
+
 function toast(message) {
   const element = document.getElementById("toast");
   element.textContent = message;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => element.textContent = "", 2600);
+  toastTimer = setTimeout(() => element.textContent = "", 3200);
 }
-function statusTag(status) {
-  return `<span class="status ${String(status).toLowerCase().replace(/\s+/g, "-")}">${escapeHtml(status)}</span>`;
-}
-function updateRoleView() {
-  const current = role();
-  document.getElementById("profileAvatar").textContent = current.initials;
-  document.getElementById("profileName").textContent = current.name;
-  document.getElementById("profileRole").textContent = current.label;
-  document.getElementById("roleSwitchList").innerHTML = Object.entries(roles).map(([key, value]) => `
-    <button class="role-option ${activeRole === key ? "selected" : ""}" data-role="${key}">
-      <span class="role-option-avatar">${value.initials}</span>
-      <span><strong>${value.label}</strong><small>${value.name}</small></span>
-    </button>`).join("");
-  document.querySelectorAll(".admin-only").forEach(item => { item.hidden = !["admin", "coordinator"].includes(activeRole); });
-  document.querySelectorAll("[data-area]").forEach(item => { item.hidden = !current.areas.includes(item.dataset.area); });
-}
-function setRole(nextRole) {
-  if (!roles[nextRole]) return;
-  activeRole = nextRole;
-  try { localStorage.setItem("ccsPaascuDemoRole", nextRole); }
-  catch (error) { console.warn("Could not save selected demo role:", error); }
-  currentPage = "dashboard";
-  currentArea = "all";
-  currentQuery = "";
-  activeDocumentQuery = "";
-  updateRoleView();
-  renderPage();
-  document.getElementById("profileMenu").hidden = true;
-}
-function setPage(page) {
-  if (["users"].includes(page) && activeRole !== "admin") {
-    toast("Users is only available in the Administrator demo role.");
-    return;
-  }
-  if (page === "reports" && !isManager()) {
-    toast("Reports are only available to coordinators and administrators.");
-    return;
-  }
-  currentPage = page;
-  currentArea = "all";
+
+function closeNavigation() {
   document.getElementById("sidebar").classList.remove("open");
   document.getElementById("sidebarScrim").classList.remove("open");
+  document.getElementById("mobileMenu").setAttribute("aria-expanded", "false");
+}
+
+function setPage(page) {
+  if (!currentUser.pages.includes(page)) {
+    toast("This section is not available for the assigned demo role.");
+    return;
+  }
+  state.page = page;
+  closeNavigation();
+  document.getElementById("profileMenu").hidden = true;
+  document.getElementById("notificationMenu").hidden = true;
   renderPage();
   window.scrollTo(0, 0);
 }
-function setArea(area) {
-  if (!role().areas.includes(area)) {
-    toast("This sub-area is outside the current role's access.");
-    return;
-  }
-  currentArea = area;
-  currentPage = "documents";
-  renderPage();
-  document.getElementById("sidebar").classList.remove("open");
-  document.getElementById("sidebarScrim").classList.remove("open");
-}
-function updateNavigation() {
+
+function renderPage() {
+  const pages = {
+    dashboard: renderDashboard,
+    programs: renderPrograms,
+    areas: renderAreas,
+    documents: renderDocuments,
+    ssr: renderSsr,
+    review: renderReview,
+    reports: renderReports,
+    administration: renderAdministration,
+    settings: renderSettings
+  };
+  (pages[state.page] || renderDashboard)();
   document.querySelectorAll(".side-link").forEach(link => {
-    link.classList.toggle("active", link.dataset.page === currentPage && !currentArea);
-    if (link.dataset.area) link.classList.toggle("active", currentPage === "documents" && link.dataset.area === currentArea);
+    link.classList.toggle("active", link.dataset.page === state.page);
+    link.hidden = !currentUser.pages.includes(link.dataset.page);
   });
 }
-function renderPage() {
-  const pages = { dashboard: renderDashboard, documents: renderDocuments, reports: renderReports, users: renderUsers };
-  (pages[currentPage] || renderDashboard)();
-  updateNavigation();
+
+function pageHeading(title, description, action = "") {
+  return `<section class="page-heading"><div><p class="eyebrow">COLLEGE OF COMPUTER STUDIES</p><h1>${title}</h1><p>${description}</p></div>${action}</section>`;
+}
+
+function summaryCard(label, value, note) {
+  return `<article class="summary-card"><span>${label}</span><strong>${value}</strong><small>${note}</small></article>`;
 }
 
 function renderDashboard() {
-  const list = visibleDocuments();
-  const cards = [
-    ["Total Documents", list.length],
-    ["Complete Documents", list.filter(doc => doc.status === "Complete" || doc.status === "Updated").length],
-    ["Missing Documents", list.filter(doc => doc.status === "Missing").length],
-    ["Needs Update", list.filter(doc => ["Needs Update", "Outdated"].includes(doc.status)).length]
-  ];
-  const areaNumbers = [...new Set(role().areas.map(key => key[0]))];
-  const areaNames = { "3": "Resource Management", "4": "Teaching-Learning", "8": "Results" };
-  const areaCards = areaNumbers.map(number => {
-    const subareas = role().areas.filter(key => key.startsWith(number));
-    return `<section class="area-card"><h2>Area ${number} — ${areaNames[number]}</h2><p>${subareas.length} sub-area${subareas.length === 1 ? "" : "s"} · ${list.filter(doc => doc.areaKey.startsWith(number)).length} documents</p>
-      <div class="subarea-list">${subareas.map(key => {
-        const meta = areas[key];
-        const total = list.filter(doc => doc.areaKey === key).length;
-        return `<div class="subarea-row"><span><b>${key}</b>${escapeHtml(meta.name)} · ${total} documents</span><button data-area="${key}">View documents</button></div>`;
-      }).join("")}</div></section>`;
+  const docs = demoDocuments.filter(doc => doc.program === state.program);
+  const pending = docs.filter(doc => ["Submitted", "Under Review", "Pending Review", "Resubmitted"].includes(doc.status)).length;
+  const revision = docs.filter(doc => doc.status === "Needs Revision").length;
+  const missing = docs.filter(doc => doc.status === "Missing").length;
+  const areaRows = areas.map(area => {
+    const subareaRecords = docs.filter(doc => area.subareas.some(subarea => subarea.id === doc.area));
+    return `<tr><td><strong>Area ${area.id} — ${escapeHtml(area.name)}</strong></td><td>${area.subareas.length} sub-areas</td><td>${subareaRecords.length} demo records</td><td>${subareaRecords.length ? "Illustrative" : "No demo record"}</td></tr>`;
   }).join("");
-  const heading = activeRole === "professor" ? `Welcome, ${role().name}` : `Welcome, ${role().name}`;
-  main.innerHTML = `<section class="page-heading"><div><h1>${heading}</h1><p>CCS PAASCU document preparation overview for your assigned areas.</p></div><button class="button button-primary" data-page="documents">View documents</button></section>
-    <section class="summary-grid">${cards.map(card => `<article class="summary-card"><span>${card[0]}</span><strong>${card[1]}</strong></article>`).join("")}</section>
-    <h2 class="section-title">Accreditation Areas and Sub-Areas</h2><section class="area-grid">${areaCards}</section>`;
+  const activityRows = docs.slice(0, 4).map(doc =>
+    `<tr><td>${escapeHtml(doc.title)}</td><td>${escapeHtml(doc.status)}</td><td>${dateLabel(doc.updated)}</td></tr>`
+  ).join("");
+
+  main.innerHTML = `${pageHeading("Dashboard", `Accreditation preparation overview for ${escapeHtml(programName(state.program))}.`)}
+    <section class="selector-row panel">
+      <label class="inline-field">Academic program<select id="programSelector">${programOptions(state.program)}</select></label>
+      <label class="inline-field">Accreditation cycle<select disabled aria-label="Accreditation cycle"><option>Not configured</option></select></label>
+      <span class="inline-note">No SQMO-approved instrument or completion rules are loaded.</span>
+    </section>
+    <section class="summary-grid" aria-label="Documentation summary">
+      ${summaryCard("Total Applicable Requirements", "—", "Approved criteria not loaded")}
+      ${summaryCard("Verified Requirements", "—", "Human-verified records only")}
+      ${summaryCard("Pending Review", pending, "Illustrative demo records")}
+      ${summaryCard("Needs Revision", revision, "Illustrative demo records")}
+      ${summaryCard("Missing Requirements", "—", `${missing} demo records marked missing; not a requirements count`)}
+      ${summaryCard("Verified Documentation Progress", "—", "Requires approved requirements and completion rules")}
+    </section>
+    <p class="callout"><strong>Progress is not calculated.</strong> The approved survey instrument and SQMO completion rules are not available in this preview. Demo record statuses are not accreditation results or verified requirements.</p>
+    <section class="dashboard-grid">
+      <article class="panel"><div class="panel-heading"><div><h2>Progress by PAASCU area</h2><p>Area taxonomy from the project brief; record counts are demo-only.</p></div><button class="text-button" data-page="areas">View areas</button></div>
+        <div class="table-scroll"><table class="data-table"><thead><tr><th>AREA</th><th>SUB-AREAS</th><th>LINKED DEMO RECORDS</th><th>READINESS</th></tr></thead><tbody>${areaRows}</tbody></table></div>
+      </article>
+      <article class="panel"><div class="panel-heading"><div><h2>Outstanding items</h2><p>Official requirement tracking is not configured.</p></div></div>
+        <div class="empty-panel"><span class="empty-icon">i</span><strong>No approved requirement checklist</strong><p>Import an approved instrument and configure completion rules before calculating readiness.</p><button class="button" data-page="areas">Review instrument baseline</button></div>
+      </article>
+      <article class="panel"><div class="panel-heading"><div><h2>Recent document activity</h2><p>Illustrative metadata only · ${docs.length} records for ${escapeHtml(state.program)}</p></div><button class="text-button" data-page="documents">All documents</button></div>
+        <div class="table-scroll"><table class="data-table"><thead><tr><th>DEMO RECORD</th><th>STATUS</th><th>UPDATED</th></tr></thead><tbody>${activityRows || emptyRow(3, "No demonstration records for this program.")}</tbody></table></div>
+      </article>
+      <article class="panel"><div class="panel-heading"><div><h2>Notifications</h2><p>Live event notifications are not connected in this preview.</p></div></div>
+        <div class="empty-panel compact-empty"><strong>No notifications</strong><p>Submission, feedback, and verification alerts require the application backend.</p></div>
+      </article>
+    </section>`;
 }
 
-function filterDocuments() {
-  const query = parseDocumentQuery(activeDocumentQuery);
-  const status = document.getElementById("statusFilter")?.value || "all";
-  return visibleDocuments().filter(doc => {
-    const area = areas[doc.areaKey];
-    const searchableText = [doc.title, doc.description, doc.keywords, doc.areaKey, area.name, area.area, doc.status, doc.responsible, doc.type]
-      .join(" ").toLowerCase();
-    const matchTerms = query.terms.every(term => searchableText.includes(term));
-    const matchArea = !query.area || (query.area.length === 1
-      ? doc.areaKey.startsWith(query.area)
-      : doc.areaKey === query.area);
-    const matchStatus = (!query.status || query.status.includes(doc.status)) && (status === "all" || doc.status === status);
-    return matchTerms && matchArea && matchStatus && (currentArea === "all" || doc.areaKey === currentArea);
-  });
+function programOptions(selected) {
+  return programs.map(program => `<option value="${program.code}" ${program.code === selected ? "selected" : ""}>${program.code} — ${escapeHtml(program.name)}</option>`).join("");
 }
-function parseDocumentQuery(value) {
-  let query = value.trim().toLowerCase();
-  let areaFilter = "";
-  const areaMatch = query.match(/\barea\s*(3|4|8)(?:\s*[.-]\s*(1|2|3))?\b/);
-  if (areaMatch) {
-    areaFilter = areaMatch[2] ? `${areaMatch[1]}.${areaMatch[2]}` : areaMatch[1];
-    query = query.replace(areaMatch[0], " ");
-  } else {
-    const subareaMatch = query.match(/\b(3\.[13]|4\.[123]|8\.[123])\b/);
-    if (subareaMatch) {
-      areaFilter = subareaMatch[1];
-      query = query.replace(subareaMatch[0], " ");
-    }
-  }
-  Object.values(areas).forEach(({ name, area }) => {
-    query = query.replace(name.toLowerCase(), " ").replace(area.toLowerCase(), " ");
-  });
 
-  let statusFilter = null;
-  const statusPatterns = [
-    { pattern: /\b(?:missing|missed)\b/, statuses: ["Missing"] },
-    { pattern: /\b(?:needs?\s+(?:an?\s+)?updat(?:e|ing)|updat(?:e|ing)|outdated|overdue)\b/, statuses: ["Needs Update", "Outdated"] },
-    { pattern: /\b(?:incomplete|unfinished)\b/, statuses: ["Incomplete"] },
-    { pattern: /\b(?:for\s+review|pending\s+review|under\s+review)\b/, statuses: ["For Review"] },
-    { pattern: /\b(?:complete|completed)\b/, statuses: ["Complete", "Updated"] },
-    { pattern: /\bupdated\b/, statuses: ["Updated"] }
-  ];
-  for (const entry of statusPatterns) {
-    if (entry.pattern.test(query)) {
-      statusFilter = entry.statuses;
-      query = query.replace(entry.pattern, " ");
-      break;
-    }
-  }
-  const ignoredWords = new Set(["a", "an", "and", "are", "all", "about", "by", "documents", "document", "find", "for", "in", "me", "need", "of", "show", "the", "to", "under", "which", "with", "related"]);
-  const terms = query.replace(/[^\w\s.-]/g, " ").split(/\s+/).filter(term => term.length > 1 && !ignoredWords.has(term));
-  return { area: areaFilter, status: statusFilter, terms };
+function renderPrograms() {
+  const cards = programs.map(program => `<article class="program-card panel">
+    <div class="program-card-top"><span class="program-code">${program.code}</span><span class="status status-demo">${program.focus}</span></div>
+    <h2>${escapeHtml(program.name)}</h2><p>College of Computer Studies</p>
+    <div class="program-card-footer"><span>${demoDocuments.filter(doc => doc.program === program.code).length} illustrative demo records</span>
+      <button class="button" data-action="select-program" data-program="${program.code}">Open workspace</button></div>
+  </article>`).join("");
+  main.innerHTML = `${pageHeading("Academic Programs", "CCS programs in the initial implementation scope.")}
+    <p class="callout"><strong>Priority during development:</strong> BSIT and BSEMC. BSIS and BSCS are supported in the program model. The records shown are illustrative, not institutional data.</p>
+    <section class="program-grid">${cards}</section>
+    <section class="panel expansion-panel"><div class="panel-heading"><div><h2>Future college support</h2><p>Database and application design should accommodate additional colleges; these are not operational in this implementation.</p></div></div>
+      <div class="future-colleges">${colleges.slice(1).map(college => `<div><span>${escapeHtml(college.name)}</span><small>${escapeHtml(college.status)}</small></div>`).join("")}</div>
+    </section>`;
 }
-function renderDocumentRows() {
-  const rows = filterDocuments();
-  const holder = document.getElementById("documentRows");
-  if (!holder) return;
-  holder.innerHTML = rows.length ? rows.map(doc => `<tr>
-    <td><span class="doc-name">${escapeHtml(doc.title)}</span><span class="doc-type">${escapeHtml(doc.type)}</span></td>
-    <td>${escapeHtml(doc.areaKey)} · ${escapeHtml(areas[doc.areaKey].name)}</td>
-    <td>${statusTag(doc.status)}</td><td>${dateLabel(doc.updated)}</td>
-    <td><div class="table-actions"><button data-action="view" data-id="${doc.id}">View</button><button data-action="download" data-id="${doc.id}">Download</button>${canEdit(doc) ? `<button data-action="edit" data-id="${doc.id}">Edit</button>` : ""}</div></td>
-  </tr>`).join("") : `<tr><td colspan="5" class="empty-state">No documents match this search.</td></tr>`;
-  document.getElementById("documentCount").textContent = `${rows.length} document${rows.length === 1 ? "" : "s"}`;
+
+function renderAreas() {
+  const areaCards = areas.map(area => `<article class="area-card panel">
+    <div class="area-card-title"><span class="area-number">${area.id}</span><div><h2>Area ${area.id} — ${escapeHtml(area.name)}</h2><p>${area.subareas.length} sub-area${area.subareas.length === 1 ? "" : "s"}</p></div></div>
+    <ul class="subarea-list">${area.subareas.map(subarea => `<li><span class="subarea-code">${subarea.id}</span><span>${escapeHtml(subarea.name)}</span></li>`).join("")}</ul>
+  </article>`).join("");
+  main.innerHTML = `${pageHeading("Accreditation Areas", "Configurable area taxonomy and survey instrument baseline.")}
+    <p class="callout"><strong>Baseline status: proposed, pending SQMO confirmation.</strong> These 8 areas and 23 sub-areas reflect the project brief only. Official standards, criteria, guide questions, and suggested evidence have not been provided and are not invented here.</p>
+    <section class="instrument-summary panel"><div><span class="eyebrow">SURVEY INSTRUMENT LIBRARY</span><h2>Arts &amp; Sciences, Business, and Education · 2025 revised baseline</h2><p>Taxonomy only · No source instrument imported · Not approved for program assignment</p></div><span class="status status-draft">Draft baseline</span></section>
+    <section class="area-grid">${areaCards}</section>`;
 }
+
+function matchingDocuments() {
+  const terms = state.query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  return demoDocuments.filter(doc => {
+    const details = areaLookup[doc.area];
+    const searchable = [
+      doc.title, doc.description, doc.keywords, doc.id, doc.program, programName(doc.program),
+      doc.area, `area ${doc.area.split(".")[0]}`, details?.area, details?.name,
+      doc.status, doc.uploadedBy, doc.file
+    ].join(" ").toLowerCase();
+    return (state.program === "all" || doc.program === state.program)
+      && (state.area === "all" || doc.area === state.area)
+      && (state.status === "all" || doc.status === state.status)
+      && terms.every(term => searchable.includes(term));
+  });
+}
+
 function renderDocuments() {
-  const label = currentArea === "all" ? "Search Documents" : `${currentArea} — ${areas[currentArea].name}`;
-  const uploadButton = activeRole === "viewer" ? "" : `<button class="button button-primary" data-action="upload">Upload Document</button>`;
-  main.innerHTML = `<section class="page-heading"><div><h1>${label}</h1><p>Search, view, update, and download documents in your authorized areas.</p></div>${uploadButton}</section>
-    <section class="panel"><div class="table-toolbar"><div><h2>Documents</h2><p id="documentCount"></p></div></div>
-      <div class="filter-row"><input id="documentSearch" type="search" value="${escapeHtml(currentQuery)}" placeholder="Search names, descriptions, keywords, areas, or ask a question..." aria-label="Search documents">
-      <select id="statusFilter" aria-label="Filter by document status"><option value="all">All statuses</option>${["Complete","Incomplete","Missing","Needs Update","For Review","Updated","Outdated"].map(s => `<option>${s}</option>`).join("")}</select></div>
-      <p class="search-note">Natural-language search is simulated locally using document metadata; results are not generated by an AI service.</p>
-      <div class="table-scroll"><table class="data-table"><thead><tr><th>DOCUMENT NAME</th><th>SUB-AREA</th><th>STATUS</th><th>LAST UPDATED</th><th>ACTIONS</th></tr></thead><tbody id="documentRows"></tbody></table></div></section>`;
-  renderDocumentRows();
+  const docs = matchingDocuments();
+  const rows = docs.length ? docs.map(doc => {
+    const area = areaLookup[doc.area];
+    return `<tr>
+      <td><span class="doc-name">${escapeHtml(doc.title)}</span><span class="doc-type">Demonstration metadata only · ${escapeHtml(doc.id)}</span></td>
+      <td>${escapeHtml(doc.program)}</td><td>${escapeHtml(doc.area)} · ${escapeHtml(area.name)}</td>
+      <td>${statusTag(doc.status)}</td><td>${dateLabel(doc.updated)}</td>
+      <td><div class="table-actions"><button data-action="view-document" data-id="${doc.id}">Details</button><button data-action="file-unavailable" data-id="${doc.id}">File</button></div></td>
+    </tr>`;
+  }).join("") : emptyRow(6, "No demonstration records match these filters.");
+  main.innerHTML = `${pageHeading("Documents", "Central document repository preview. Search covers authorized metadata only in the production design.")}
+    <section class="panel">
+      <div class="panel-heading"><div><h2>Document repository</h2><p>${docs.length} illustrative record${docs.length === 1 ? "" : "s"} · No original files stored</p></div><button class="button button-primary" data-action="upload-unavailable">Upload document</button></div>
+      <div class="filter-row">
+        <input id="documentSearch" type="search" value="${escapeHtml(state.query)}" placeholder="Search title, description, keywords, program, area, or status..." aria-label="Search document metadata">
+        <select id="documentProgram" aria-label="Filter by academic program"><option value="all" ${state.program === "all" ? "selected" : ""}>All CCS programs</option>${programOptions(state.program)}</select>
+        <select id="statusFilter" aria-label="Filter by status"><option value="all">All statuses</option>${documentStatuses().map(status => `<option value="${status}" ${state.status === status ? "selected" : ""}>${status}</option>`).join("")}</select>
+      </div>
+      <p class="search-note">Both search bars use the same local keyword matcher in this demo. Semantic search, vector retrieval, file access controls, and protected storage are not implemented.</p>
+      <div class="table-scroll"><table class="data-table"><thead><tr><th>DOCUMENT / RECORD</th><th>PROGRAM</th><th>AREA / SUB-AREA</th><th>STATUS</th><th>LAST UPDATED</th><th>ACTIONS</th></tr></thead><tbody id="documentRows">${rows}</tbody></table></div>
+    </section>`;
 }
 
-function showModal(title, eyebrow, content) {
-  document.getElementById("modalTitle").textContent = title;
-  document.getElementById("modalEyebrow").textContent = eyebrow;
-  document.getElementById("modalContent").innerHTML = content;
-  modal.hidden = false;
-  document.getElementById("modalClose").focus();
+function documentStatuses() {
+  return ["Draft", "Submitted", "Under Review", "Needs Revision", "Resubmitted", "Pending Review", "Verified", "Missing", "Needs Update"];
 }
-function closeModal() { modal.hidden = true; }
-function openDocument(id) {
-  const doc = documents.find(item => item.id === id);
-  if (!doc) return;
-  const area = areas[doc.areaKey];
-  showModal(doc.title, "DOCUMENT DETAILS", `<div class="detail-list">
-    <div class="detail-item"><small>Sub-area</small><strong>${escapeHtml(doc.areaKey)} · ${escapeHtml(area.name)}</strong></div>
-    <div class="detail-item"><small>Area</small><strong>${escapeHtml(area.area)}</strong></div>
-    <div class="detail-item"><small>Status</small><strong>${statusTag(doc.status)}</strong></div>
-    <div class="detail-item"><small>Last updated</small><strong>${dateLabel(doc.updated)}</strong></div>
-    <div class="detail-item"><small>Document type</small><strong>${escapeHtml(doc.type)}</strong></div>
-    <div class="detail-item"><small>Responsible person</small><strong>${escapeHtml(doc.responsible)}</strong></div>
-    </div><p class="role-note">${escapeHtml(doc.description)}</p>
-    <div class="modal-actions"><button class="button" data-action="download" data-id="${doc.id}">Download</button>${canEdit(doc) ? `<button class="button button-primary" data-action="edit" data-id="${doc.id}">Edit document</button>` : ""}</div>`);
+
+function emptyRow(columns, message) {
+  return `<tr><td colspan="${columns}" class="empty-state">${escapeHtml(message)}</td></tr>`;
 }
-function openEdit(doc = null) {
-  const availableAreas = role().areas;
-  if (doc && !canEdit(doc)) { toast("You cannot edit this document."); return; }
-  if (!doc && activeRole === "viewer") { toast("Viewer access is read-only."); return; }
-  const areaOptions = availableAreas.map(key => `<option value="${key}" ${doc?.areaKey === key ? "selected" : ""}>${key} · ${escapeHtml(areas[key].name)}</option>`).join("");
-  const statusOptions = ["Complete","Incomplete","Missing","Needs Update","For Review","Updated","Outdated"];
-  showModal(doc ? "Edit Document" : "Upload Document", "DOCUMENT INFORMATION", `<form id="documentForm"><div class="form-grid">
-    <div class="form-field full"><label for="docTitle">Document name *</label><input id="docTitle" name="title" required maxlength="120" value="${escapeHtml(doc?.title || "")}"></div>
-    <div class="form-field"><label for="docArea">Sub-area *</label><select id="docArea" name="areaKey" required>${areaOptions}</select></div>
-    <div class="form-field"><label for="docType">Document type</label><select id="docType" name="type">${["Evidence","Exhibit","Report","Policy","Faculty Record","Curriculum Document","Assessment Document","Research Document","Other"].map(type => `<option ${doc?.type === type ? "selected" : ""}>${type}</option>`).join("")}</select></div>
-    <div class="form-field"><label for="docStatus">Status</label><select id="docStatus" name="status">${statusOptions.map(status => `<option ${doc?.status === status || (!doc && status === "For Review") ? "selected" : ""}>${status}</option>`).join("")}</select></div>
-    <div class="form-field"><label for="docResponsible">Responsible person</label><input id="docResponsible" name="responsible" required value="${escapeHtml(doc?.responsible || role().name)}" ${activeRole === "professor" ? "readonly" : ""}></div>
-    <div class="form-field"><label for="docUpdated">Last updated</label><input id="docUpdated" name="updated" type="date" value="${doc?.updated || new Date().toISOString().slice(0,10)}"></div>
-    <div class="form-field"><label for="docFile">File name</label><input id="docFile" name="file" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.png"></div>
-    <div class="form-field full"><label for="docKeywords">Search keywords</label><input id="docKeywords" name="keywords" value="${escapeHtml(doc?.keywords || "")}" placeholder="Comma-separated keywords"></div>
-    <div class="form-field full"><label for="docDescription">Description</label><textarea id="docDescription" name="description">${escapeHtml(doc?.description || "")}</textarea><span class="form-note">Prototype stores document details and selected filename in this browser only, not file contents.</span></div>
-    </div><div class="modal-actions"><button type="button" class="button" data-action="close-modal">Cancel</button><button class="button button-primary" type="submit">${doc ? "Save Changes" : "Add Document"}</button></div></form>`);
-  document.getElementById("documentForm").addEventListener("submit", event => {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const file = event.currentTarget.elements.docFile.files[0];
-    const values = {
-      title: String(form.get("title")).trim(), areaKey: String(form.get("areaKey")),
-      type: String(form.get("type")), status: String(form.get("status")),
-      responsible: String(form.get("responsible")).trim(), updated: String(form.get("updated")),
-      description: String(form.get("description")).trim(), keywords: String(form.get("keywords")).trim(),
-      file: file?.name || doc?.file || ""
-    };
-    if (!values.title || !values.areaKey || !values.responsible) return;
-    if (doc) Object.assign(doc, values);
-    else documents.unshift({ ...values, id: `DMS-${Date.now()}`, created: values.updated });
-    saveDocuments();
-    closeModal();
-    currentPage = "documents";
-    renderPage();
-    toast(doc ? "Document updated." : "Document added.");
-  });
+
+function renderSsr() {
+  const areaOptions = areas.map(area => `<optgroup label="Area ${area.id} — ${escapeHtml(area.name)}">${area.subareas.map(subarea => `<option value="${subarea.id}">${subarea.id} — ${escapeHtml(subarea.name)}</option>`).join("")}</optgroup>`).join("");
+  const evidence = demoDocuments.filter(doc => doc.program === state.program);
+  main.innerHTML = `${pageHeading("Self-Survey Reports", "SSR narrative workspace for assigned programs, areas, and requirements.")}
+    <p class="callout"><strong>Do not enter confidential or institutional narrative content in this static preview.</strong> Drafts are not saved to a server. A criterion-level workspace is unavailable until an approved instrument and its criteria are loaded.</p>
+    <section class="selector-row panel"><label class="inline-field">Academic program<select id="programSelector">${programOptions(state.program)}</select></label>
+      <label class="inline-field">Accreditation cycle<select disabled><option>Not configured</option></select></label></section>
+    <section class="workspace-grid">
+      <article class="panel editor-panel"><div class="panel-heading"><div><span class="eyebrow">NARRATIVE DRAFT</span><h2>Prepare an SSR narrative</h2><p>Draft → Submitted → Under Review → Needs Revision → Resubmitted → Verified</p></div></div>
+        <div class="form-grid">
+          <label class="form-field full">Area and sub-area<select id="ssrArea">${areaOptions}</select></label>
+          <label class="form-field full">Applicable criterion<input disabled placeholder="Criterion unavailable — approved instrument not loaded"></label>
+          <label class="form-field full">Narrative<textarea rows="9" placeholder="Narrative editor preview. Do not enter real institutional records here." aria-label="SSR narrative editor"></textarea></label>
+        </div>
+        <div class="editor-footer"><span class="form-note">Save, revision history, and submission require a secure backend and criterion association.</span><div><button class="button" data-action="draft-unavailable" disabled>Save draft</button><button class="button button-primary" data-action="submit-unavailable" disabled>Submit for review</button></div></div>
+      </article>
+      <aside class="panel evidence-panel"><div class="panel-heading"><div><h2>Supporting evidence</h2><p>${escapeHtml(state.program)} · demo metadata</p></div></div>
+        <p class="search-note">Evidence associations and original files are unavailable in this preview.</p>
+        <div class="evidence-list">${evidence.map(doc => `<div class="evidence-item"><span class="evidence-icon">▧</span><span><strong>${escapeHtml(doc.title)}</strong><small>${escapeHtml(doc.area)} · ${escapeHtml(doc.status)}</small></span></div>`).join("") || `<p class="empty-state">No illustrative records for this program.</p>`}</div>
+        <button class="button evidence-button" data-action="evidence-unavailable">Associate evidence</button>
+      </aside>
+    </section>`;
 }
-function downloadDocument(id) {
-  const doc = documents.find(item => item.id === id);
-  if (!doc) return;
-  const content = [`Document: ${doc.title}`, `Area: ${areas[doc.areaKey].area}`, `Sub-area: ${doc.areaKey} ${areas[doc.areaKey].name}`, `Status: ${doc.status}`, `Last Updated: ${dateLabel(doc.updated)}`, `Responsible: ${doc.responsible}`, "", doc.description, "", "CCS PAASCU demo record. Original file content is not stored."].join("\n");
-  const url = URL.createObjectURL(new Blob([content], { type: "text/plain" }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = `${doc.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-record.txt`;
-  link.click();
-  URL.revokeObjectURL(url);
-  toast("Document record downloaded.");
+
+function renderReview() {
+  const stages = ["Draft", "Submitted", "Under Review", "Needs Revision", "Resubmitted", "Verified"];
+  main.innerHTML = `${pageHeading("Review and Verification", "SQMO review queue and recorded human decisions.")}
+    <p class="callout"><strong>AI never verifies or approves documentation.</strong> Verification must be a recorded human decision by an authorized reviewer. Proposed workflow statuses remain subject to SQMO validation.</p>
+    <section class="panel workflow-panel"><div class="panel-heading"><div><h2>Proposed SSR workflow</h2><p>Preserve the exact submitted version and full reviewer history when implemented.</p></div></div>
+      <ol class="workflow-steps">${stages.map((stage, index) => `<li><span>${index + 1}</span><strong>${stage}</strong></li>`).join("")}</ol>
+    </section>
+    <section class="panel queue-panel"><div class="panel-heading"><div><h2>Pending submissions and reviews</h2><p>Only permission-authorized records should appear here.</p></div><select disabled aria-label="Review status filter"><option>All review statuses</option></select></div>
+      <div class="empty-panel"><span class="empty-icon">✓</span><strong>No live review queue</strong><p>Review records, comments, timestamps, revision requests, and verification decisions need the Django backend. Demo records are not submissions.</p></div>
+    </section>`;
 }
 
 function renderReports() {
-  const groups = [...new Set(role().areas.map(key => key[0]))];
-  const reportAreas = groups.map(number => {
-    const subKeys = role().areas.filter(key => key.startsWith(number));
-    return `<section class="report-area"><h2>Area ${number} — ${number === "3" ? "Resource Management" : number === "4" ? "Teaching-Learning" : "Results"}</h2><table><tbody>${subKeys.map(key => {
-      const docs = visibleDocuments().filter(doc => doc.areaKey === key);
-      const complete = docs.filter(doc => ["Complete","Updated"].includes(doc.status)).length;
-      return `<tr><td><strong>${key}</strong> · ${escapeHtml(areas[key].name)}</td><td>${docs.length} documents</td><td>${complete} complete</td><td>${docs.filter(doc => doc.status === "Missing").length} missing</td></tr>`;
-    }).join("")}</tbody></table></section>`;
-  }).join("");
-  main.innerHTML = `<section class="page-heading"><div><h1>Reports</h1><p>Simple summary of documents by area and sub-area.</p></div><button class="button button-primary" data-action="export-csv">Export CSV</button></section>${reportAreas}`;
+  main.innerHTML = `${pageHeading("Reports", "Preparation summaries and document history for authorized programs.", `<button class="button button-primary" data-action="export-csv">Export demo CSV</button>`)}
+    <p class="callout"><strong>Report scope:</strong> this export contains demonstration document metadata only. Readiness, verified requirements, and accreditation results are unavailable until an approved instrument and completion rules are configured.</p>
+    <section class="selector-row panel report-filters">
+      <label class="inline-field">College<select disabled><option>College of Computer Studies</option></select></label>
+      <label class="inline-field">Academic program<select id="programSelector">${programOptions(state.program)}</select></label>
+      <label class="inline-field">Accreditation cycle<select disabled><option>Not configured</option></select></label>
+      <label class="inline-field">Review status<select disabled><option>All statuses</option></select></label>
+    </section>
+    <section class="report-grid">
+      <article class="panel report-card"><span class="eyebrow">DOCUMENT INVENTORY</span><h2>Illustrative record statuses</h2><div class="table-scroll"><table class="data-table"><thead><tr><th>STATUS</th><th>RECORDS</th></tr></thead><tbody>${documentStatuses().map(status => `<tr><td>${statusTag(status)}</td><td>${demoDocuments.filter(doc => doc.status === status && (state.program === "all" || doc.program === state.program)).length}</td></tr>`).join("")}</tbody></table></div></article>
+      <article class="panel report-card"><span class="eyebrow">NOT AVAILABLE</span><h2>Readiness and verification reports</h2><p>Verified requirements, missing requirements, pending reviews, revision requests, and readiness percentages require authorized criterion records and human review history.</p><button class="button" data-page="areas">View baseline status</button></article>
+    </section>`;
 }
-function renderUsers() {
-  const matrix = [
-    ["Administrator","View, upload, edit, reports, and users"],
-    ["Accreditation Coordinator","Manage documents and generate reports"],
-    ["Area Coordinator","Manage documents in assigned areas"],
-    ["Professor","View assigned areas and submit own documents"],
-    ["Viewer","View and download authorized documents only"]
+
+function renderAdministration() {
+  main.innerHTML = `${pageHeading("Administration", "System administrator workspace.")}
+    <p class="callout"><strong>This SQMO preview is not an administrator account.</strong> Account approval, role assignment, permissions, audit logs, and technical settings must be implemented and enforced in the backend.</p>
+    <section class="panel"><div class="empty-panel"><strong>No user directory is connected</strong><p>Never grant access based on email domain alone. Institutional Google sign-in, individual approval, and server-side authorization are not configured.</p></div></section>`;
+}
+
+function renderSettings() {
+  const integrations = [
+    ["Institutional Google OAuth", "Not configured"],
+    ["Django authentication and authorization", "Not implemented"],
+    ["PostgreSQL / pgvector", "Not connected"],
+    ["Protected document storage", "Not connected"],
+    ["Local Ollama and Qwen3 4B", "Not connected"],
+    ["Approved survey instrument", "Not supplied"],
+    ["HTTPS and institutional deployment", "Not configured"]
   ];
-  main.innerHTML = `<section class="page-heading"><div><h1>Users</h1><p>Demo roles and their main features.</p></div></section><section class="panel permission-grid"><table class="data-table"><thead><tr><th>ROLE</th><th>FEATURES</th></tr></thead><tbody>${matrix.map(item => `<tr><td><strong>${item[0]}</strong></td><td>${item[1]}</td></tr>`).join("")}</tbody></table></section><p class="role-note">Role access is for demonstration only and is not enforced by a server.</p>`;
+  main.innerHTML = `${pageHeading("Settings", "Demonstration environment and integration status.")}
+    <p class="callout">The requested production stack is React, Django, PostgreSQL with pgvector, and local AI services. The repository currently contains only a static HTML/CSS/JavaScript demo; no backend, package manifest, credentials, or deployment services are present.</p>
+    <section class="panel settings-panel"><div class="panel-heading"><div><h2>Configuration checklist</h2><p>No credentials or confidential information are stored by this demo.</p></div></div>
+      <div class="settings-list">${integrations.map(([name, status]) => `<div><span>${escapeHtml(name)}</span><span class="status status-unconfigured">${escapeHtml(status)}</span></div>`).join("")}</div>
+    </section>
+    <section class="panel settings-panel"><div class="panel-heading"><div><h2>Readiness checkpoints</h2><p>Proposed institutional configuration only.</p></div></div>
+      <p class="settings-copy">80% and 100% checkpoints have not been enabled. They are not PAASCU rating thresholds and must not automatically approve progression. SQMO completion rules and human verification are required.</p>
+    </section>`;
+}
+
+function openDocument(id) {
+  const doc = demoDocuments.find(record => record.id === id);
+  if (!doc) {
+    toast("The demonstration record is no longer available.");
+    return;
+  }
+  const area = areaLookup[doc.area];
+  document.getElementById("modalTitle").textContent = doc.title;
+  document.getElementById("modalEyebrow").textContent = "DEMONSTRATION METADATA";
+  document.getElementById("modalContent").innerHTML = `<div class="detail-list">
+    <div class="detail-item"><small>College</small><strong>College of Computer Studies</strong></div>
+    <div class="detail-item"><small>Academic program</small><strong>${escapeHtml(doc.program)} — ${escapeHtml(programName(doc.program))}</strong></div>
+    <div class="detail-item"><small>Area and sub-area</small><strong>Area ${escapeHtml(doc.area.split(".")[0])} · ${escapeHtml(area.area)} / ${escapeHtml(doc.area)} ${escapeHtml(area.name)}</strong></div>
+    <div class="detail-item"><small>Accreditation cycle</small><strong>Not configured</strong></div>
+    <div class="detail-item"><small>Survey instrument version</small><strong>Draft taxonomy only</strong></div>
+    <div class="detail-item"><small>Standard / criterion</small><strong>Not available — source instrument not supplied</strong></div>
+    <div class="detail-item"><small>Review status</small><strong>${statusTag(doc.status)}</strong></div>
+    <div class="detail-item"><small>Last modified</small><strong>${dateLabel(doc.updated)}</strong></div>
+    <div class="detail-item"><small>Uploaded on / version</small><strong>Not available</strong></div>
+    <div class="detail-item"><small>Uploaded by</small><strong>${escapeHtml(doc.uploadedBy)}</strong></div>
+    <div class="detail-item"><small>File reference</small><strong>Not stored</strong></div>
+  </div><p class="role-note">${escapeHtml(doc.description)}</p><p class="form-note">This record has no original file, version history, criterion association, or access-control record.</p>`;
+  modal.hidden = false;
+  document.getElementById("modalClose").focus();
+}
+
+function closeModal() {
+  modal.hidden = true;
 }
 
 function exportCsv() {
-  const rows = [["Document Name","Sub-Area","Status","Last Updated","Responsible Person"], ...visibleDocuments().map(doc => [doc.title, `${doc.areaKey} ${areas[doc.areaKey].name}`, doc.status, dateLabel(doc.updated), doc.responsible])];
-  const csv = rows.map(row => row.map(value => `"${String(value).replace(/"/g, '""')}"`).join(",")).join("\r\n");
+  const records = matchingDocuments();
+  const columns = ["Demo record ID", "Document title", "Program", "Area", "Sub-area", "Status", "Last updated", "Uploaded by"];
+  const rows = [columns, ...records.map(doc => [doc.id, doc.title, doc.program, areaLookup[doc.area].area, `${doc.area} ${areaLookup[doc.area].name}`, doc.status, dateLabel(doc.updated), doc.uploadedBy])];
+  const safeCell = value => {
+    const text = String(value ?? "");
+    const guarded = /^[\s]*[=+\-@]/.test(text) ? `'${text}` : text;
+    return `"${guarded.replace(/"/g, '""')}"`;
+  };
+  const csv = rows.map(row => row.map(safeCell).join(",")).join("\r\n");
   const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
   const link = document.createElement("a");
   link.href = url;
-  link.download = "ccs-paascu-document-summary.csv";
+  link.download = "paascu-demo-document-metadata.csv";
   link.click();
   URL.revokeObjectURL(url);
-  toast("CSV report exported.");
+  toast("Demo metadata CSV exported; no institutional results are included.");
+}
+
+function showNotifications() {
+  const menu = document.getElementById("notificationMenu");
+  menu.innerHTML = `<strong>Notifications</strong><p>No notifications in this demo preview. Live notifications require recorded backend events and permission-checked recipients.</p>`;
+  menu.hidden = !menu.hidden;
+  document.getElementById("notificationToggle").setAttribute("aria-expanded", String(!menu.hidden));
 }
 
 document.addEventListener("click", event => {
-  const target = event.target.closest("[data-page],[data-area],[data-role],[data-action]");
+  const target = event.target.closest("[data-page],[data-action]");
   if (!target) return;
-  if (target.dataset.page) { event.preventDefault(); setPage(target.dataset.page); return; }
-  if (target.dataset.area) { setArea(target.dataset.area); return; }
-  if (target.dataset.role) { setRole(target.dataset.role); return; }
+  if (target.dataset.page) {
+    event.preventDefault();
+    setPage(target.dataset.page);
+    return;
+  }
   const { action, id } = target.dataset;
-  if (action === "upload") openEdit();
-  else if (action === "view") openDocument(id);
-  else if (action === "download") downloadDocument(id);
-  else if (action === "edit") openEdit(documents.find(doc => doc.id === id));
+  if (action === "view-document") openDocument(id);
+  else if (action === "file-unavailable") toast("Original files are not stored in this demonstration.");
+  else if (action === "upload-unavailable") toast("File upload is disabled until protected institutional storage and backend validation are configured.");
+  else if (action === "draft-unavailable" || action === "submit-unavailable" || action === "evidence-unavailable") toast("This action requires the secure application backend and approved criterion records.");
+  else if (action === "select-program") {
+    state.program = target.dataset.program;
+    setPage("dashboard");
+  } else if (action === "export-csv") exportCsv();
   else if (action === "close-modal") closeModal();
 });
-document.getElementById("mainContent").addEventListener("input", event => {
-  if (event.target.id === "documentSearch") {
-    currentQuery = event.target.value;
-    activeDocumentQuery = currentQuery;
-    renderDocumentRows();
-  }
+
+document.getElementById("headerSearchForm").addEventListener("submit", event => {
+  event.preventDefault();
+  state.query = document.getElementById("headerSearch").value;
+  state.program = "all";
+  state.status = "all";
+  state.area = "all";
+  setPage("documents");
 });
-document.getElementById("mainContent").addEventListener("change", event => {
-  if (event.target.id === "statusFilter") renderDocumentRows();
+
+main.addEventListener("input", event => {
+  if (event.target.id !== "documentSearch") return;
+  state.query = event.target.value;
+  document.getElementById("headerSearch").value = state.query;
+  const body = document.getElementById("documentRows");
+  if (!body) return;
+  const docs = matchingDocuments();
+  body.innerHTML = docs.length ? docs.map(doc => {
+    const area = areaLookup[doc.area];
+    return `<tr><td><span class="doc-name">${escapeHtml(doc.title)}</span><span class="doc-type">Demonstration metadata only · ${escapeHtml(doc.id)}</span></td>
+      <td>${escapeHtml(doc.program)}</td><td>${escapeHtml(doc.area)} · ${escapeHtml(area.name)}</td><td>${statusTag(doc.status)}</td><td>${dateLabel(doc.updated)}</td>
+      <td><div class="table-actions"><button data-action="view-document" data-id="${doc.id}">Details</button><button data-action="file-unavailable" data-id="${doc.id}">File</button></div></td></tr>`;
+  }).join("") : emptyRow(6, "No demonstration records match these filters.");
+  const count = document.querySelector(".panel-heading p");
+  if (count) count.textContent = `${docs.length} illustrative record${docs.length === 1 ? "" : "s"} · No original files stored`;
 });
+
+main.addEventListener("change", event => {
+  if (event.target.id === "documentProgram") state.program = event.target.value;
+  else if (event.target.id === "statusFilter") state.status = event.target.value;
+  else if (event.target.id === "programSelector") state.program = event.target.value;
+  if (["documentProgram", "statusFilter"].includes(event.target.id)) renderDocuments();
+  else if (event.target.id === "programSelector") renderPage();
+});
+
 document.getElementById("profileToggle").addEventListener("click", () => {
   const menu = document.getElementById("profileMenu");
   menu.hidden = !menu.hidden;
   document.getElementById("profileToggle").setAttribute("aria-expanded", String(!menu.hidden));
-});
-document.getElementById("headerSearchForm").addEventListener("submit", event => {
-  event.preventDefault();
-  activeDocumentQuery = document.getElementById("headerSearch").value;
-  currentPage = "documents";
-  currentArea = "all";
-  document.getElementById("sidebar").classList.remove("open");
-  document.getElementById("sidebarScrim").classList.remove("open");
-  renderPage();
-  window.scrollTo(0, 0);
-});
-document.getElementById("mobileMenu").addEventListener("click", () => {
-  document.getElementById("sidebar").classList.toggle("open");
-  document.getElementById("sidebarScrim").classList.toggle("open");
-});
-document.getElementById("sidebarScrim").addEventListener("click", () => {
-  document.getElementById("sidebar").classList.remove("open");
-  document.getElementById("sidebarScrim").classList.remove("open");
-});
-document.getElementById("modalClose").addEventListener("click", closeModal);
-modal.addEventListener("click", event => { if (event.target === modal) closeModal(); });
-document.addEventListener("keydown", event => {
-  if (event.key === "Escape") { closeModal(); document.getElementById("profileMenu").hidden = true; }
+  document.getElementById("notificationMenu").hidden = true;
 });
 
-updateRoleView();
+document.getElementById("notificationToggle").addEventListener("click", showNotifications);
+document.getElementById("mobileMenu").addEventListener("click", () => {
+  const open = document.getElementById("sidebar").classList.toggle("open");
+  document.getElementById("sidebarScrim").classList.toggle("open", open);
+  document.getElementById("mobileMenu").setAttribute("aria-expanded", String(open));
+});
+document.getElementById("sidebarScrim").addEventListener("click", closeNavigation);
+document.getElementById("modalClose").addEventListener("click", closeModal);
+modal.addEventListener("click", event => {
+  if (event.target === modal) closeModal();
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    closeModal();
+    document.getElementById("profileMenu").hidden = true;
+    document.getElementById("notificationMenu").hidden = true;
+    closeNavigation();
+  }
+});
+
+document.getElementById("profileAvatar").textContent = currentUser.initials;
+document.getElementById("profileName").textContent = currentUser.fullName;
+document.getElementById("profileRole").textContent = currentUser.name;
+document.getElementById("profileIdentity").textContent = `${currentUser.name} · demonstration identity`;
 renderPage();

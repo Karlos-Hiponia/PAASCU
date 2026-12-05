@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Institutional sign-in for the Xavier University PAASCU Accreditation Management System.">
+  <meta name="theme-color" content="#17365d">
+  <title>Sign in | PAASCU Accreditation Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="login-page">
+  <header class="login-topbar">
+    <a class="brand" href="login.html"><span class="brand-mark">X</span><span><strong>Xavier University</strong><small>Ateneo de Cagayan</small></span></a>
+    <span class="login-campus">College of Computer Studies</span>
+  </header>
+  <main class="login-main">
+    <section class="login-card" aria-labelledby="loginTitle">
+      <div class="login-identity"><span class="login-emblem">XU</span><p>ACCREDITATION PREPARATION</p></div>
+      <h1 id="loginTitle">Welcome to the PAASCU Workspace</h1>
+      <p class="login-intro">Sign in with an institution-approved Xavier University account to continue.</p>
+      <div id="loginError" class="login-error" role="alert" hidden></div>
+      <button class="google-button" id="googleLogin" type="button"><span class="google-mark" aria-hidden="true">G</span>Continue with Google</button>
+      <div class="login-instructions"><strong>Institutional account required</strong><p>Access is limited to individually approved accounts with assigned system permissions. An @xu.edu.ph address alone does not grant access. Contact your system administrator if your account has not been approved.</p></div>
+      <p class="login-config-note">Institutional Google OAuth is not configured in this demonstration.</p>
+      <a class="demo-link" href="index.html">Open the clearly labeled demo preview</a>
+    </section>
+    <p class="login-footer">Xavier University – Ateneo de Cagayan · Internal accreditation preparation</p>
+  </main>
+  <script>
+    document.getElementById("googleLogin").addEventListener("click", function () {
+      const error = document.getElementById("loginError");
+      error.textContent = "Sign-in is unavailable: institutional Google OAuth and approved-account verification have not been configured.";
+      error.hidden = false;
+    });
+  </script>
+</body>
+</html>

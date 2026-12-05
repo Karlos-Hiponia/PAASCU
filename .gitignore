@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.venv/
+venv/
+
+# Environment configuration and local databases
+.env
+.env.*
+!.env.example
+*.sqlite3
+*.sqlite3-journal
+
+# JavaScript dependencies and build output
+node_modules/
+frontend/dist/
+dist/
+build/
+
+# Uploaded evidence and runtime media
+media/
+uploads/
+evidence/
+**/media/
+**/uploads/
+**/evidence/
+
+# Editor and operating-system files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
