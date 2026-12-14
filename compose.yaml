@@ -21,6 +21,14 @@ services:
     environment:
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-local-development-only-change-before-use}
       DJANGO_DEBUG: ${DJANGO_DEBUG:-True}
+      DJANGO_EMAIL_MODE: ${DJANGO_EMAIL_MODE:-console}
+      DJANGO_EMAIL_HOST: ${DJANGO_EMAIL_HOST:-smtp.gmail.com}
+      DJANGO_EMAIL_PORT: ${DJANGO_EMAIL_PORT:-587}
+      DJANGO_EMAIL_HOST_USER: ${DJANGO_EMAIL_HOST_USER:-}
+      DJANGO_EMAIL_HOST_PASSWORD: ${DJANGO_EMAIL_HOST_PASSWORD:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GOOGLE_ALLOWED_DOMAIN: ${GOOGLE_ALLOWED_DOMAIN:-}
       DATABASE_ENGINE: postgresql
       POSTGRES_DB: ${POSTGRES_DB:-paascu_dev}
       POSTGRES_USER: ${POSTGRES_USER:-paascu}
@@ -30,6 +38,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    volumes:
+      - evidence_data:/app/media
     ports:
       - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
 
@@ -46,3 +56,4 @@ services:
 
 volumes:
   postgres_data:
+  evidence_data:
